@@ -19,6 +19,10 @@ class State(TypedDict):
     quality_review:     str | None    # output from quality reviewer
     performance_review: str | None    # output from performance reviewer
     hardcode_review:    str | None    # output from hardcode reviewer
+    bug_score:          int | None    # ← must exist
+    quality_score:      int | None    # ← must exist
+    performance_score:  int | None    # ← must exist
+    hardcode_score:     int | None
     score:              int | None    # overall quality score 0-100
     final_report:       str | None    # compiled final report
 
@@ -150,33 +154,24 @@ def aggregator(state: State):
 
 
 def score_code(state: State):
-    scorer_llm = llm.with_structured_output(ScoreResult)
-    result = scorer_llm.invoke([
-        {"role": "system", "content": """You are a code quality scorer.
-            Based on the reviews provided, score the code out of 100.
-            - Bug score:         0-25 (25 = no bugs)
-            - Quality score:     0-25 (25 = excellent quality)
-            - Performance score: 0-25 (25 = highly optimized)
-            - Hardcode score:    0-25 (25 = no hardcoding)
-            Total score = sum of all four. Be fair and consistent."""},
+    result = llm.with_structured_output(ScoreResult).invoke([
+        {"role": "system", "content": """Score the code out of 100 based on the reviews.
+            You MUST return all five fields:
+            - score: total out of 100 (sum of all four below)
+            - bug_score: 0-25 (25 = no bugs)
+            - quality_score: 0-25 (25 = excellent quality)
+            - performance_score: 0-25 (25 = fully optimized)
+            - hardcode_score: 0-25 (25 = no hardcoding issues)"""},
         {"role": "user", "content": f"""
             Language: {state['language']}
-
-            Bug Review:
-            {state['bug_review']}
-
-            Quality Review:
-            {state['quality_review']}
-
-            Performance Review:
-            {state['performance_review']}
-
-            Hardcode Review:
-            {state['hardcode_review']}
+            Bug Review:         {state['bug_review']}
+            Quality Review:     {state['quality_review']}
+            Performance Review: {state['performance_review']}
+            Hardcode Review:    {state['hardcode_review']}
         """}
     ])
     return {
-        "score": result.score,
+        "score":             result.score,
         "bug_score":         result.bug_score,
         "quality_score":     result.quality_score,
         "performance_score": result.performance_score,
@@ -332,6 +327,8 @@ if "selected_review" in st.session_state:
         ("⚡ Performance", "performance_score"),
         ("🔒 Hardcoding",  "hardcode_score"),
     ]
+
+    #st.write(review)
 
     for label, key in breakdown:
         val = review.get(key) or 0
