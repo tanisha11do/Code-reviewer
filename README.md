@@ -161,6 +161,11 @@ class State(TypedDict):
 | `GROQ_API_KEY` | Groq inference API key | https://console.groq.com |
 
 ---
+<img width="1919" height="871" alt="Screenshot 2026-03-23 104556" src="https://github.com/user-attachments/assets/f01f1929-b782-4f8a-a2ca-437bf31389ae" />
+<img width="1919" height="873" alt="Screenshot 2026-03-23 104612" src="https://github.com/user-attachments/assets/243a2191-21d7-4aa1-86ac-eef3792d8dd1" />
+<img width="1919" height="879" alt="Screenshot 2026-03-23 104634" src="https://github.com/user-attachments/assets/c4f65221-6a3f-46c1-8e8e-973bc4f1fc01" />
+<img width="1917" height="863" alt="Screenshot 2026-03-23 104702" src="https://github.com/user-attachments/assets/a3cb42d8-0060-4efa-8614-6ce8719f9a09" />
+
 
 ## Notes
 
